@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Foxy - SysPet</title>
+<style>
+  body { background: #1a1f1d; color: #eee; font-family: monospace; text-align: center; padding: 20px; }
+  .box { border: 1px solid #3c8c6c; width: 520px; margin: auto; padding: 15px; border-radius: 8px; }
+  pre { font-size: 24px; color: #ff944d; }
+  .alerts { text-align: left; background: #111; padding: 8px; margin-top: 12px; font-size: 12px; color: #ff9999; }
+  button { margin: 3px; padding: 4px 8px; font-family: monospace; cursor: pointer; }
+  a { color: #ff944d; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h2>Foxy</h2>
+    <pre id="face">/\_/\
+( ^‿^ )</pre>
+    <h3 id="mood">Happy</h3>
+    <p id="msg">all good right now</p>
+
+    <p>
+      CPU: <b id="cpu">0%</b> |
+      MEM: <b id="mem">0%</b> |
+      DISK: <b id="disk">0%</b> |
+      ZOMBIES: <b id="zom">0</b>
+    </p>
+
+    <p>Brain: <span id="brain">waiting...</span></p>
+
+    <div class="alerts">
+      <b>Last 5 alerts:</b><br>
+      <div id="alerts">none</div>
+    </div>
+
+    <div style="margin-top: 12px;">
+      <button onclick="show('Happy')">Happy</button>
+      <button onclick="show('Tired')">Tired</button>
+      <button onclick="show('Hungry')">Hungry</button>
+      <button onclick="show('Feverish')">Feverish</button>
+      <button onclick="show('Scared')">Scared</button>
+      <button onclick="show('Worried')">Worried</button>
+      <button onclick="show('Sleeping')">Sleeping</button>
+      <button onclick="live=true; update();">Live</button>
+    </div>
+
+    <p><a href="report.html">open report</a></p>
+  </div>
+
+<script>
+const faces = {
+  Happy:    ["/\\_/\\\n( ^‿^ )", "all good right now"],
+  Tired:    ["/\\_/\\\n( -_- )z", "cpu is too high"],
+  Hungry:   ["/\\_/\\\n( o_o )~", "disk is getting full"],
+  Feverish: ["/\\_/\\\n( >_< )", "too many zombie processes"],
+  Scared:   ["/\\_/\\\n( O_O )!", "new port detected!"],
+  Worried:  ["/\\_/\\\n( ._. )?", "cpu average is going up"],
+  Sleeping: ["/\\_/\\\n( u_u )zz", "idle... zzz"]
+};
+
+let live = true;
+
+function show(m) {
+  live = false;
+  document.getElementById('mood').textContent = m;
+  document.getElementById('face').textContent = faces[m][0];
+  document.getElementById('msg').textContent = faces[m][1];
+}
+
+async function update() {
+  try {
+    let h = await fetch('data/history.csv?t=' + Date.now()).then(r => r.text());
+    let lines = h.trim().split('\n');
+    if (lines.length > 1) {
+      let c = lines[lines.length - 1].split(',');
+      document.getElementById('cpu').textContent = c[1] + '%';
+      document.getElementById('mem').textContent = c[2] + '%';
+      document.getElementById('disk').textContent = c[3] + '%';
+      document.getElementById('zom').textContent = c[5];
+      if (live) {
+        let m = c[6] || 'Happy';
+        document.getElementById('mood').textContent = m;
+        document.getElementById('face').textContent = faces[m][0];
+        document.getElementById('msg').textContent = faces[m][1];
+      }
+    }
+    let p = await fetch('data/prediction.txt?t=' + Date.now()).then(r => r.text());
+    document.getElementById('brain').textContent = p.trim();
+
+    let a = await fetch('data/alerts.log?t=' + Date.now()).then(r => r.text());
+    let last = a.trim().split('\n').slice(-5).reverse().join('<br>');
+    document.getElementById('alerts').innerHTML = last || 'none';
+  } catch (e) {}
+}
+
+setInterval(update, 3000);
+update();
+</script>
+</body>
+</html>

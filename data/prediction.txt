@@ -1,0 +1,1 @@
+Happy|Last 10 CPU avg is 40.0%, looks fine
