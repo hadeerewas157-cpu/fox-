@@ -2,8 +2,9 @@
   "cpu": 0,
   "mem": 7,
   "disk": 1,
+  "zombies": 0,
   "mood": "Sleeping",
   "msg": "Zzz... system is quiet",
-  "color": "#7c98b3",
-  "top_procs": "(udev-worker) (0.2%),wsl-pro-service (0.2%) (udev-worker) (0.1%)"
+  "color": "#94a3b8",
+  "top_procs": "bash (0.1%),systemd-udevd (0.0%) systemd (0.0%)"
 }
