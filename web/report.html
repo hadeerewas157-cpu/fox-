@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Fox SysPet - Last Hour Report</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 30px;
+      background: #0f172a;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+    h1 { text-align: center; margin-bottom: 6px; }
+    p.sub { text-align: center; color: #94a3b8; margin-top: 0; }
+    table {
+      width: 100%;
+      max-width: 750px;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background: #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: center;
+      border-bottom: 1px solid #334155;
+    }
+    th { background: #334155; color: #38bdf8; }
+    a {
+      display: block;
+      text-align: center;
+      color: #38bdf8;
+      margin-top: 20px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>SysPet Last Hour Report</h1>
+  <p class="sub">Recent readings from history.csv</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>CPU</th>
+        <th>RAM</th>
+        <th>Disk</th>
+        <th>Mood</th>
+      </tr>
+    </thead>
+    <tbody id="rows">
+      <tr><td colspan="5">Loading...</td></tr>
+    </tbody>
+  </table>
+
+  <a href="index.html">Back to Fox Dashboard</a>
+
+  <script>
+    fetch('/data/history.csv?t=' + Date.now())
+      .then(r => r.text())
+      .then(text => {
+        const lines = text.trim().split('\n').filter(l => l.includes(','));
+        const recent = lines.slice(-20).reverse();
+        const tbody = document.getElementById('rows');
+        tbody.innerHTML = '';
+        recent.forEach(line => {
+          const [time, cpu, mem, disk, mood] = line.split(',');
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${time}</td><td>${cpu}%</td><td>${mem}%</td><td>${disk}%</td><td>${mood || '-'}</td>`;
+          tbody.appendChild(tr);
+        });
+      })
+      .catch(() => {
+        document.getElementById('rows').innerHTML = '<tr><td colspan="5">No data yet</td></tr>';
+      });
+  </script>
+</body>
+</html>
