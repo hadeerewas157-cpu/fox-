@@ -157,4 +157,59 @@
     <div class="stage" id="stage">
       <div class="zzz">Zzz</div>
       <div class="fox">
-        <div class="ear left
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="head">
+          <div class="cheek left"></div>
+          <div class="cheek right"></div>
+          <div class="eye left"></div>
+          <div class="eye right"></div>
+          <div class="nose"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="badge" id="mood">Loading</div>
+    <div class="msg" id="msg">...</div>
+
+    <div class="stats">
+      <div class="box">CPU <b id="cpu">0%</b></div>
+      <div class="box">RAM <b id="mem">0%</b></div>
+      <div class="box">Disk <b id="disk">0%</b></div>
+    </div>
+
+    <div class="procs" id="procs">Top: ...</div>
+  </div>
+
+  <script>
+    const card = document.getElementById('card');
+    document.addEventListener('mousemove', e => {
+      const x = (window.innerWidth / 2 - e.pageX) / 30;
+      const y = (window.innerHeight / 2 - e.pageY) / 30;
+      card.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
+    });
+
+    function loadData() {
+      fetch('/data/status.json?t=' + Date.now())
+        .then(r => r.json())
+        .then(d => {
+          document.getElementById('cpu').textContent = d.cpu + '%';
+          document.getElementById('mem').textContent = d.mem + '%';
+          document.getElementById('disk').textContent = d.disk + '%';
+          document.getElementById('msg').textContent = d.msg;
+          document.getElementById('procs').textContent = 'Top: ' + d.top_procs;
+
+          const badge = document.getElementById('mood');
+          badge.textContent = d.mood;
+          badge.style.background = d.color;
+
+          document.getElementById('stage').className = 'stage ' + d.mood;
+        })
+        .catch(() => {});
+    }
+
+    loadData();
+    setInterval(loadData, 2000);
+  </script>
+</body>
+</html>
