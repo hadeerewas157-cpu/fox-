@@ -1,4 +1,8 @@
 #!/bin/bash
+mkdir -p ~/syspet/data
+
+# repeat every 5 seconds so the page keeps changing
+while true; do
 
 cpu=$(top -bn1 | grep "Cpu(s)" | awk '{print int(100 - $8)}')
 mem=$(free | awk '/Mem:/ {print int($3/$2 * 100)}')
@@ -63,3 +67,6 @@ cat <<JSON > ~/syspet/data/status.json
 JSON
 
 echo "$(date '+%Y-%m-%d %H:%M:%S'),$cpu,$mem,$disk,$mood" >> ~/syspet/data/history.csv
+
+sleep 5
+done
