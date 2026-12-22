@@ -2,84 +2,131 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Fox SysPet</title>
+  <title>Fox SysPet 3D</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       height: 100vh;
-      background: #1e293b;
+      background: radial-gradient(circle at top, #334155, #0f172a 70%);
       color: #fff;
-      font-family: Arial, sans-serif;
+      font-family: 'Segoe UI', Arial, sans-serif;
       display: flex;
       justify-content: center;
       align-items: center;
-      perspective: 800px;
+      perspective: 1000px;
+      overflow: hidden;
     }
 
     .card {
-      background: #0f172a;
-      padding: 25px;
-      border-radius: 18px;
-      width: 360px;
+      background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95));
+      padding: 28px;
+      border-radius: 24px;
+      width: 370px;
       text-align: center;
-      box-shadow: 0 15px 30px rgba(0,0,0,0.4);
-      transition: transform 0.2s;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, box-shadow 0.4s;
+    }
+
+    .card.Panicking, .card.Stressed {
+      box-shadow: 0 30px 60px rgba(239,68,68,0.35), 0 0 30px rgba(239,68,68,0.25), inset 0 1px 0 rgba(255,255,255,0.15);
     }
 
     .stage {
-      height: 150px;
+      height: 165px;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       position: relative;
+      transform-style: preserve-3d;
       margin-bottom: 10px;
     }
 
     .fox {
-      width: 110px;
-      height: 100px;
+      width: 118px;
+      height: 106px;
       position: relative;
+      transform-style: preserve-3d;
+      transform: translateZ(45px);
+    }
+
+    .shadow {
+      width: 90px;
+      height: 18px;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.65) 0%, transparent 72%);
+      border-radius: 50%;
+      margin-top: 12px;
+      transform: translateZ(10px);
     }
 
     .ear {
       position: absolute;
-      top: -22px;
+      top: -26px;
       width: 0;
       height: 0;
-      border-left: 18px solid transparent;
-      border-right: 18px solid transparent;
-      border-bottom: 40px solid #ea580c;
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-bottom: 46px solid #ea580c;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.35));
+      transform-style: preserve-3d;
     }
-    .ear.left { left: 4px; transform: rotate(-15deg); }
-    .ear.right { right: 4px; transform: rotate(15deg); }
+    .ear::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: -10px;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 24px solid #fed7aa;
+    }
+    .ear.left { left: 4px; transform: rotate(-16deg) translateZ(-12px); }
+    .ear.right { right: 4px; transform: rotate(16deg) translateZ(-12px); }
 
     .head {
       width: 100%;
       height: 100%;
-      background: linear-gradient(145deg, #fb923c, #c2410c);
-      border-radius: 50% 50% 42% 42%;
+      background: radial-gradient(circle at 35% 25%, #fdba74, #ea580c 55%, #9a3412 100%);
+      border-radius: 52% 52% 44% 44%;
       position: relative;
       overflow: hidden;
-      box-shadow: inset -6px -8px 14px rgba(0,0,0,0.3);
+      box-shadow: inset -10px -12px 20px rgba(0,0,0,0.38), inset 6px 6px 14px rgba(255,255,255,0.22), 0 14px 24px rgba(0,0,0,0.45);
+      transform-style: preserve-3d;
     }
 
     .cheek {
       position: absolute;
-      bottom: -8px;
-      width: 60px;
-      height: 50px;
-      background: #fff7ed;
+      bottom: -10px;
+      width: 66px;
+      height: 54px;
+      background: radial-gradient(circle at 50% 30%, #ffffff, #ffedd5 75%, #fed7aa 100%);
       border-radius: 50%;
+      box-shadow: inset 0 -4px 8px rgba(0,0,0,0.12);
     }
-    .cheek.left { left: -10px; }
-    .cheek.right { right: -10px; }
+    .cheek.left { left: -12px; }
+    .cheek.right { right: -12px; }
 
     .eye {
       position: absolute;
       top: 40px;
-      width: 14px;
-      height: 14px;
-      background: #111;
+      width: 16px;
+      height: 16px;
+      background: radial-gradient(circle at 35% 35%, #334155, #09090b 65%);
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      transform: translateZ(18px);
+      transition: all 0.25s;
+    }
+    .eye::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 5px;
+      height: 5px;
+      background: #fff;
       border-radius: 50%;
     }
     .eye.left { left: 26px; }
@@ -89,66 +136,85 @@
       position: absolute;
       bottom: 16px;
       left: 50%;
-      transform: translateX(-50%);
-      width: 14px;
-      height: 10px;
-      background: #111;
+      transform: translateX(-50%) translateZ(24px);
+      width: 16px;
+      height: 11px;
+      background: radial-gradient(circle at 35% 30%, #475569, #09090b 70%);
       border-radius: 50%;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.45);
     }
 
     .zzz {
       position: absolute;
-      top: 10px;
-      right: 70px;
+      top: 8px;
+      right: 60px;
       color: #93c5fd;
       font-weight: bold;
+      font-size: 16px;
       display: none;
+      transform: translateZ(60px);
+      text-shadow: 0 0 10px rgba(147,197,253,0.7);
     }
 
-    .Sleeping .fox { animation: breathe 3s infinite; }
-    .Sleeping .eye { height: 3px; top: 46px; }
-    .Sleeping .zzz { display: block; animation: floatZ 2s infinite; }
+    .Sleeping .fox { animation: breathe 3s ease-in-out infinite; }
+    .Sleeping .shadow { animation: shadowBreathe 3s ease-in-out infinite; }
+    .Sleeping .eye { height: 3px; top: 47px; }
+    .Sleeping .eye::after { display: none; }
+    .Sleeping .zzz { display: block; animation: floatZ 2.2s infinite; }
 
-    .Happy .fox { animation: bounce 2s infinite; }
-    .Focused .eye { height: 9px; top: 42px; }
-    .Panicking .fox, .Stressed .fox { animation: shake 0.25s infinite; }
+    .Happy .fox { animation: bounce 1.8s ease-in-out infinite; }
+    .Happy .shadow { animation: shadowBounce 1.8s ease-in-out infinite; }
 
-    @keyframes breathe { 0%,100%{transform:scale(1);} 50%{transform:scale(0.96);} }
-    @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
-    @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
-    @keyframes floatZ { 0%{transform:translateY(0);opacity:0;} 50%{opacity:1;} 100%{transform:translateY(-20px);opacity:0;} }
+    .Focused .eye { height: 10px; top: 43px; }
+    .Panicking .fox, .Stressed .fox { animation: shake 0.2s infinite; }
+
+    @keyframes breathe { 0%,100%{transform:translateZ(45px) scale(1);} 50%{transform:translateZ(42px) scale(0.96);} }
+    @keyframes shadowBreathe { 0%,100%{transform:translateZ(10px) scale(1);opacity:0.8;} 50%{transform:translateZ(10px) scale(0.92);opacity:0.6;} }
+    @keyframes bounce { 0%,100%{transform:translateZ(45px) translateY(0);} 50%{transform:translateZ(52px) translateY(-10px);} }
+    @keyframes shadowBounce { 0%,100%{transform:translateZ(10px) scale(1);opacity:0.85;} 50%{transform:translateZ(10px) scale(0.75);opacity:0.45;} }
+    @keyframes shake { 0%,100%{transform:translateZ(50px) translateX(0) rotate(0deg);} 25%{transform:translateZ(50px) translateX(-4px) rotate(-2deg);} 75%{transform:translateZ(50px) translateX(4px) rotate(2deg);} }
+    @keyframes floatZ { 0%{transform:translateZ(60px) translateY(0);opacity:0;} 50%{opacity:1;} 100%{transform:translateZ(65px) translateY(-22px);opacity:0;} }
 
     .badge {
       display: inline-block;
-      padding: 5px 14px;
+      padding: 6px 16px;
       border-radius: 20px;
       color: #000;
       font-weight: bold;
       font-size: 14px;
+      transform: translateZ(30px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
     }
 
-    .msg { color: #cbd5e1; margin: 10px 0 18px; font-size: 14px; }
+    .msg { color: #cbd5e1; margin: 10px 0 18px; font-size: 14px; transform: translateZ(20px); }
 
     .stats {
       display: flex;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 14px;
+      transform: translateZ(25px);
     }
     .box {
       flex: 1;
-      background: #1e293b;
-      padding: 10px;
-      border-radius: 10px;
+      background: rgba(15,23,42,0.75);
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
+      font-size: 12px;
+      color: #94a3b8;
     }
-    .box b { display: block; font-size: 18px; color: #38bdf8; }
+    .box b { display: block; font-size: 19px; color: #38bdf8; margin-top: 2px; }
 
     .procs {
       font-size: 12px;
       color: #94a3b8;
-      background: #1e293b;
-      padding: 8px;
-      border-radius: 8px;
+      background: rgba(15,23,42,0.75);
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.05);
+      transform: translateZ(18px);
     }
   </style>
 </head>
@@ -167,6 +233,7 @@
           <div class="nose"></div>
         </div>
       </div>
+      <div class="shadow"></div>
     </div>
 
     <div class="badge" id="mood">Loading</div>
@@ -184,9 +251,12 @@
   <script>
     const card = document.getElementById('card');
     document.addEventListener('mousemove', e => {
-      const x = (window.innerWidth / 2 - e.pageX) / 30;
-      const y = (window.innerHeight / 2 - e.pageY) / 30;
+      const x = (window.innerWidth / 2 - e.pageX) / 22;
+      const y = (window.innerHeight / 2 - e.pageY) / 22;
       card.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
+    });
+    document.addEventListener('mouseleave', () => {
+      card.style.transform = 'rotateY(0deg) rotateX(0deg)';
     });
 
     function loadData() {
@@ -204,6 +274,7 @@
           badge.style.background = d.color;
 
           document.getElementById('stage').className = 'stage ' + d.mood;
+          card.className = 'card ' + d.mood;
         })
         .catch(() => {});
     }
