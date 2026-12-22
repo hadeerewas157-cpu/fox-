@@ -1,101 +1,160 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<title>Foxy - SysPet</title>
-<style>
-  body { background: #1a1f1d; color: #eee; font-family: monospace; text-align: center; padding: 20px; }
-  .box { border: 1px solid #3c8c6c; width: 520px; margin: auto; padding: 15px; border-radius: 8px; }
-  pre { font-size: 24px; color: #ff944d; }
-  .alerts { text-align: left; background: #111; padding: 8px; margin-top: 12px; font-size: 12px; color: #ff9999; }
-  button { margin: 3px; padding: 4px 8px; font-family: monospace; cursor: pointer; }
-  a { color: #ff944d; }
-</style>
+  <meta charset="UTF-8">
+  <title>Fox SysPet</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #1e293b;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 800px;
+    }
+
+    .card {
+      background: #0f172a;
+      padding: 25px;
+      border-radius: 18px;
+      width: 360px;
+      text-align: center;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+      transition: transform 0.2s;
+    }
+
+    .stage {
+      height: 150px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .fox {
+      width: 110px;
+      height: 100px;
+      position: relative;
+    }
+
+    .ear {
+      position: absolute;
+      top: -22px;
+      width: 0;
+      height: 0;
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-bottom: 40px solid #ea580c;
+    }
+    .ear.left { left: 4px; transform: rotate(-15deg); }
+    .ear.right { right: 4px; transform: rotate(15deg); }
+
+    .head {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #fb923c, #c2410c);
+      border-radius: 50% 50% 42% 42%;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset -6px -8px 14px rgba(0,0,0,0.3);
+    }
+
+    .cheek {
+      position: absolute;
+      bottom: -8px;
+      width: 60px;
+      height: 50px;
+      background: #fff7ed;
+      border-radius: 50%;
+    }
+    .cheek.left { left: -10px; }
+    .cheek.right { right: -10px; }
+
+    .eye {
+      position: absolute;
+      top: 40px;
+      width: 14px;
+      height: 14px;
+      background: #111;
+      border-radius: 50%;
+    }
+    .eye.left { left: 26px; }
+    .eye.right { right: 26px; }
+
+    .nose {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 10px;
+      background: #111;
+      border-radius: 50%;
+    }
+
+    .zzz {
+      position: absolute;
+      top: 10px;
+      right: 70px;
+      color: #93c5fd;
+      font-weight: bold;
+      display: none;
+    }
+
+    .Sleeping .fox { animation: breathe 3s infinite; }
+    .Sleeping .eye { height: 3px; top: 46px; }
+    .Sleeping .zzz { display: block; animation: floatZ 2s infinite; }
+
+    .Happy .fox { animation: bounce 2s infinite; }
+    .Focused .eye { height: 9px; top: 42px; }
+    .Panicking .fox, .Stressed .fox { animation: shake 0.25s infinite; }
+
+    @keyframes breathe { 0%,100%{transform:scale(1);} 50%{transform:scale(0.96);} }
+    @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+    @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+    @keyframes floatZ { 0%{transform:translateY(0);opacity:0;} 50%{opacity:1;} 100%{transform:translateY(-20px);opacity:0;} }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 20px;
+      color: #000;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .msg { color: #cbd5e1; margin: 10px 0 18px; font-size: 14px; }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .box {
+      flex: 1;
+      background: #1e293b;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .box b { display: block; font-size: 18px; color: #38bdf8; }
+
+    .procs {
+      font-size: 12px;
+      color: #94a3b8;
+      background: #1e293b;
+      padding: 8px;
+      border-radius: 8px;
+    }
+  </style>
 </head>
 <body>
-  <div class="box">
-    <h2>Foxy</h2>
-    <pre id="face">/\_/\
-( ^‿^ )</pre>
-    <h3 id="mood">Happy</h3>
-    <p id="msg">all good right now</p>
-
-    <p>
-      CPU: <b id="cpu">0%</b> |
-      MEM: <b id="mem">0%</b> |
-      DISK: <b id="disk">0%</b> |
-      ZOMBIES: <b id="zom">0</b>
-    </p>
-
-    <p>Brain: <span id="brain">waiting...</span></p>
-
-    <div class="alerts">
-      <b>Last 5 alerts:</b><br>
-      <div id="alerts">none</div>
-    </div>
-
-    <div style="margin-top: 12px;">
-      <button onclick="show('Happy')">Happy</button>
-      <button onclick="show('Tired')">Tired</button>
-      <button onclick="show('Hungry')">Hungry</button>
-      <button onclick="show('Feverish')">Feverish</button>
-      <button onclick="show('Scared')">Scared</button>
-      <button onclick="show('Worried')">Worried</button>
-      <button onclick="show('Sleeping')">Sleeping</button>
-      <button onclick="live=true; update();">Live</button>
-    </div>
-
-    <p><a href="report.html">open report</a></p>
-  </div>
-
-<script>
-const faces = {
-  Happy:    ["/\\_/\\\n( ^‿^ )", "all good right now"],
-  Tired:    ["/\\_/\\\n( -_- )z", "cpu is too high"],
-  Hungry:   ["/\\_/\\\n( o_o )~", "disk is getting full"],
-  Feverish: ["/\\_/\\\n( >_< )", "too many zombie processes"],
-  Scared:   ["/\\_/\\\n( O_O )!", "new port detected!"],
-  Worried:  ["/\\_/\\\n( ._. )?", "cpu average is going up"],
-  Sleeping: ["/\\_/\\\n( u_u )zz", "idle... zzz"]
-};
-
-let live = true;
-
-function show(m) {
-  live = false;
-  document.getElementById('mood').textContent = m;
-  document.getElementById('face').textContent = faces[m][0];
-  document.getElementById('msg').textContent = faces[m][1];
-}
-
-async function update() {
-  try {
-    let h = await fetch('data/history.csv?t=' + Date.now()).then(r => r.text());
-    let lines = h.trim().split('\n');
-    if (lines.length > 1) {
-      let c = lines[lines.length - 1].split(',');
-      document.getElementById('cpu').textContent = c[1] + '%';
-      document.getElementById('mem').textContent = c[2] + '%';
-      document.getElementById('disk').textContent = c[3] + '%';
-      document.getElementById('zom').textContent = c[5];
-      if (live) {
-        let m = c[6] || 'Happy';
-        document.getElementById('mood').textContent = m;
-        document.getElementById('face').textContent = faces[m][0];
-        document.getElementById('msg').textContent = faces[m][1];
-      }
-    }
-    let p = await fetch('data/prediction.txt?t=' + Date.now()).then(r => r.text());
-    document.getElementById('brain').textContent = p.trim();
-
-    let a = await fetch('data/alerts.log?t=' + Date.now()).then(r => r.text());
-    let last = a.trim().split('\n').slice(-5).reverse().join('<br>');
-    document.getElementById('alerts').innerHTML = last || 'none';
-  } catch (e) {}
-}
-
-setInterval(update, 3000);
-update();
-</script>
-</body>
-</html>
+  <div class="card" id="card">
+    <div class="stage" id="stage">
+      <div class="zzz">Zzz</div>
+      <div class="fox">
+        <div class="ear left

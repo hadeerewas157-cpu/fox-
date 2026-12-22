@@ -1,40 +1,46 @@
+
 #!/bin/bash
-DATA_DIR="$HOME/syspet/data"
-HIST="$DATA_DIR/history.csv"
-ALERTS="$DATA_DIR/alerts.log"
-INTERVAL=5
 
-mkdir -p "$DATA_DIR"
-[ ! -f "$HIST" ] && echo "timestamp,cpu,mem,disk,load,zombies,mood" > "$HIST"
+cpu=$(top -bn1 | grep "Cpu(s)" | awk '{print int($2 + $4)}')
+mem=$(free | awk '/Mem:/ {printf("%.0f", $3/$2 * 100)}')
+disk=$(df / | awk 'NR==2 {print $5}' | tr -d '%')
 
-CPU_LIMIT=70
-DISK_LIMIT=85
-ZOMBIE_LIMIT=5
-
-while true; do
-    ts=$(date "+%Y-%m-%d %H:%M:%S")
-    cpu=$(top -bn1 | grep "Cpu(s)" | awk '{print 100 - $8}' | cut -d. -f1)
-    [ -z "$cpu" ] && cpu=0
-    mem=$(free | awk '/Mem:/ {printf("%.0f", $3/$2 * 100)}')
-    disk=$(df / | awk 'NR==2 {print $5}' | tr -d '%')
-    load=$(awk '{print $1}' /proc/loadavg)
-    zombies=$(ps aux | awk '$8 ~ /Z/ {c++} END {print c+0}')
-
+if [ "$cpu" -lt 10 ]; then
+    mood="Sleeping"
+    msg="Zzz... system is quiet"
+    color="#7c98b3"
+elif [ "$cpu" -lt 45 ]; then
     mood="Happy"
-    if [ -f "$DATA_DIR/guard_alert.flag" ]; then
-        mood="Scared"
-    elif [ "$cpu" -ge "$CPU_LIMIT" ]; then
-        mood="Tired"
-        echo "[$ts] CPU high: ${cpu}%" >> "$ALERTS"
-    elif [ "$disk" -ge "$DISK_LIMIT" ]; then
-        mood="Hungry"
-        echo "[$ts] Disk high: ${disk}%" >> "$ALERTS"
-    elif [ "$zombies" -ge "$ZOMBIE_LIMIT" ]; then
-        mood="Feverish"
-        echo "[$ts] Zombies high: ${zombies}" >> "$ALERTS"
-    fi
+    msg="All good!"
+    color="#4ade80"
+elif [ "$cpu" -lt 80 ]; then
+    mood="Focused"
+    msg="Working hard..."
+    color="#facc15"
+else
+    mood="Panicking"
+    msg="CPU is too high!"
+    color="#f87171"
+fi
 
-    echo "$ts,$cpu,$mem,$disk,$load,$zombies,$mood" >> "$HIST"
-    echo "$ts cpu=${cpu}% mem=${mem}% disk=${disk}% z=${zombies} mood=$mood"
-    sleep $INTERVAL
-done
+if [ "$mem" -ge 85 ] || [ "$disk" -ge 90 ]; then
+    mood="Stressed"
+    msg="Low memory or disk space"
+    color="#fb923c"
+fi
+
+top_procs=$(ps -eo comm,%cpu --sort=-%cpu | head -n 4 | tail -n 3 | awk '{print $1 " (" $2 "%)"}' | paste -sd ", ")
+
+cat <<EOF > ~/syspet/data/status.json
+{
+  "cpu": $cpu,
+  "mem": $mem,
+  "disk": $disk,
+  "mood": "$mood",
+  "msg": "$msg",
+  "color": "$color",
+  "top_procs": "$top_procs"
+}
+EOF
+
+echo "$(date '+%Y-%m-%d %H:%M:%S'),$cpu,$mem,$disk,$mood" >> ~/syspet/data/history.csv
